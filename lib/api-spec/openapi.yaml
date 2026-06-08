@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: bot
+    description: Bot status and control
+  - name: commands
+    description: Slash command configuration
 paths:
   /healthz:
     get:
@@ -24,6 +28,69 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [bot]
+      summary: Get bot status
+      description: Returns current bot online status, uptime, and guild count
+      responses:
+        "200":
+          description: Bot status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /commands:
+    get:
+      operationId: getCommands
+      tags: [commands]
+      summary: List all slash commands
+      description: Returns all configured slash commands with their settings
+      responses:
+        "200":
+          description: List of commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommandConfig"
+
+  /commands/{name}:
+    put:
+      operationId: updateCommand
+      tags: [commands]
+      summary: Update a slash command config
+      description: Update the response text or enabled state of a slash command
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandConfigUpdate"
+      responses:
+        "200":
+          description: Updated command
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandConfig"
+        "404":
+          description: Command not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +101,62 @@ components:
       required:
         - status
 
+    BotStatus:
+      type: object
+      properties:
+        online:
+          type: boolean
+        uptime:
+          type: number
+          description: Uptime in seconds
+        guildCount:
+          type: number
+        username:
+          type: string
+        tag:
+          type: string
+        alwaysOnline:
+          type: boolean
+      required:
+        - online
+        - uptime
+        - guildCount
+        - username
+        - tag
+        - alwaysOnline
+
+    CommandConfig:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        response:
+          type: string
+        enabled:
+          type: boolean
+        category:
+          type: string
+      required:
+        - name
+        - description
+        - response
+        - enabled
+        - category
+
+    CommandConfigUpdate:
+      type: object
+      properties:
+        response:
+          type: string
+        enabled:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
