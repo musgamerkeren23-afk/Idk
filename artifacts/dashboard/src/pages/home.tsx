@@ -1,8 +1,12 @@
 import { useGetBotStatus, useGetCommands } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Server, Clock, Terminal, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Activity, Server, Clock, Terminal, Zap, UserPlus, AlertTriangle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+
+const INVITE_URL =
+  "https://discord.com/oauth2/authorize?client_id=1513520842980593825&permissions=19456&scope=bot%20applications.commands";
 
 function formatUptime(seconds: number) {
   const d = Math.floor(seconds / (3600*24));
@@ -35,7 +39,25 @@ export default function Home() {
           <h1 className="text-3xl font-bold tracking-tight">Mission Control</h1>
           <p className="text-muted-foreground mt-1">Real-time telemetry for GD BOT</p>
         </div>
+        <Button
+          asChild
+          variant="outline"
+          className="border-primary/40 text-primary hover:bg-primary/10 hover:border-primary gap-2"
+          data-testid="button-reinvite"
+        >
+          <a href={INVITE_URL} target="_blank" rel="noopener noreferrer">
+            <UserPlus className="w-4 h-4" />
+            Re-invite Bot
+          </a>
+        </Button>
       </div>
+
+      {status && !status.online && !statusLoading && (
+        <div className="flex items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>Bot is offline or was kicked from a server. Use the <strong>Re-invite Bot</strong> button to add it back, then whitelist it in Silent-Protect.</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-primary/20 bg-card/50 backdrop-blur-sm relative overflow-hidden">
