@@ -67,6 +67,18 @@ async function handleInteraction(interaction: Interaction) {
     return;
   }
 
+  // Special logic for help command — dynamically list all enabled commands
+  if (name === "help") {
+    const allCommands = getConfig().commands.filter((c) => c.enabled);
+    const lines = allCommands.map(
+      (c) => `\`/${c.name}\` — ${c.description}`,
+    );
+    await cmd.reply({
+      content: `**GD BOT — Available Commands**\n\n${lines.join("\n")}`,
+    });
+    return;
+  }
+
   // Special logic for always_online command
   if (name === "always_online") {
     const current = getConfig().alwaysOnline;

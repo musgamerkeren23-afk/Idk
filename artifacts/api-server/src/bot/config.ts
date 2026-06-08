@@ -77,6 +77,13 @@ const DEFAULT_CONFIG: BotConfig = {
       enabled: true,
       category: "admin",
     },
+    {
+      name: "help",
+      description: "Show all available GD BOT commands",
+      response: "",
+      enabled: true,
+      category: "info",
+    },
   ],
 };
 
