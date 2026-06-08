@@ -114,6 +114,12 @@ export async function startBot(): Promise<void> {
     return;
   }
 
+  // Only run the bot in production to avoid two instances conflicting
+  if (process.env["NODE_ENV"] !== "production") {
+    logger.info("Skipping bot start in development mode (run deployed version to avoid dual-instance conflicts)");
+    return;
+  }
+
   const client = new Client({
     intents: [GatewayIntentBits.Guilds],
   });
