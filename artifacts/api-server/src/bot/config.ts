@@ -33,7 +33,7 @@ const DEFAULT_CONFIG: BotConfig = {
       name: "Apk_download",
       description: "Download the latest Geometry Dash APK",
       response:
-        "**Geometry Dash APK - Latest Version**\n\nDownload the latest GD APK here:\nhttps://www.apkmirror.com/apk/robtop-games/geometry-dash/\n\n> Always download from trusted sources!",
+        "**Geometry Dash APK - Latest Version (2.2081)**\n\nDownload here:\nhttps://www.mediafire.com/file/o9rk5i69nmu0nci/Geometry+Dash_2.2081.apk/file?dkey=bn1qarl0g2z&r=1837\n\n> Always download from trusted sources!",
       enabled: true,
       category: "download",
     },
