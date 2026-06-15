@@ -7,7 +7,7 @@ import {
   type MessageActionRowComponentBuilder,
 } from "discord.js";
 
-const QSA_SONGS = [
+const QSA_LYRICS = [
   "Bokura no jikan",
   "Toozakaru ano manabiya",
   "Taisetsuna tomo",
@@ -85,16 +85,16 @@ export async function handleQuizCommand(
     return;
   }
 
-  const song = pickRandom(QSA_SONGS, 1)[0] as string;
+  const lyric = pickRandom(QSA_LYRICS, 1)[0] as string;
   const row = buildQuizRow(1);
 
   await interaction.reply({
     content: [
       `🎵 **Quiz Song Anime — Level 1 / ${MAX_LEVELS}**`,
       ``,
-      `Which anime is this song from?`,
+      `Which anime does this lyric come from?`,
       ``,
-      `> **${song}**`,
+      `> *"${lyric}"*`,
       ``,
       `Choose the correct anime below:`,
     ].join("\n"),
@@ -143,7 +143,7 @@ export async function handleQuizButton(
   }
 
   const nextLevel = currentLevel + 1;
-  const song = pickRandom(QSA_SONGS, 1)[0] as string;
+  const lyric = pickRandom(QSA_LYRICS, 1)[0] as string;
   const row = buildQuizRow(nextLevel);
 
   await interaction.update({
@@ -152,9 +152,9 @@ export async function handleQuizButton(
       ``,
       `🎵 **Quiz Song Anime — Level ${nextLevel} / ${MAX_LEVELS}**`,
       ``,
-      `Which anime is this song from?`,
+      `Which anime does this lyric come from?`,
       ``,
-      `> **${song}**`,
+      `> *"${lyric}"*`,
       ``,
       `Choose the correct anime below:`,
     ].join("\n"),
