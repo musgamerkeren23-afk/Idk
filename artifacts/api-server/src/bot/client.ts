@@ -7,9 +7,11 @@ import {
   ActivityType,
   type Interaction,
   type ChatInputCommandInteraction,
+  type ButtonInteraction,
 } from "discord.js";
 import { logger } from "../lib/logger.js";
 import { getConfig, getCommand, setAlwaysOnline } from "./config.js";
+import { handleQuizCommand, handleQuizButton } from "./quiz.js";
 
 let _client: Client | null = null;
 let _startTime: number = Date.now();
@@ -18,12 +20,24 @@ function buildCommands() {
   const config = getConfig();
   return config.commands
     .filter((c) => c.enabled)
-    .map((cmd) =>
-      new SlashCommandBuilder()
+    .map((cmd) => {
+      const builder = new SlashCommandBuilder()
         .setName(cmd.name.toLowerCase())
-        .setDescription(cmd.description)
-        .toJSON(),
-    );
+        .setDescription(cmd.description);
+
+      // Quiz command needs a "type" option with choices
+      if (cmd.name === "quiz") {
+        builder.addStringOption((option) =>
+          option
+            .setName("type")
+            .setDescription("Choose quiz type")
+            .setRequired(true)
+            .addChoices({ name: "Quiz Song Anime (QSA)", value: "QSA" }),
+        );
+      }
+
+      return builder.toJSON();
+    });
 }
 
 async function registerCommands(token: string, clientId: string) {
@@ -48,11 +62,20 @@ function setPresence(client: Client) {
 }
 
 async function handleInteraction(interaction: Interaction) {
+  // Handle quiz button clicks
+  if (interaction.isButton()) {
+    const btn = interaction as ButtonInteraction;
+    if (btn.customId.startsWith("qsa_")) {
+      await handleQuizButton(btn);
+    }
+    return;
+  }
+
   if (!interaction.isChatInputCommand()) return;
   const cmd = interaction as ChatInputCommandInteraction;
   const name = cmd.commandName;
 
-  // Find matching command (case-insensitive)
+  // Find matching command config (case-insensitive)
   const config = getCommand(
     getConfig().commands.find(
       (c) => c.name.toLowerCase() === name.toLowerCase(),
@@ -67,7 +90,13 @@ async function handleInteraction(interaction: Interaction) {
     return;
   }
 
-  // Special logic for help command — dynamically list all enabled commands
+  // Quiz command
+  if (name === "quiz") {
+    await handleQuizCommand(cmd);
+    return;
+  }
+
+  // Help command — dynamically list all enabled commands
   if (name === "help") {
     const allCommands = getConfig().commands.filter((c) => c.enabled);
     const lines = allCommands.map(
@@ -79,7 +108,7 @@ async function handleInteraction(interaction: Interaction) {
     return;
   }
 
-  // Special logic for always_online command
+  // Always online toggle
   if (name === "always_online") {
     const current = getConfig().alwaysOnline;
     const newVal = !current;
@@ -89,7 +118,6 @@ async function handleInteraction(interaction: Interaction) {
       content: newVal
         ? "✅ **Always Online mode enabled!** The bot will maintain an online presence at all times."
         : "⛔ **Always Online mode disabled.** The bot will use its default presence.",
-      ephemeral: false,
     });
     return;
   }
@@ -116,7 +144,9 @@ export async function startBot(): Promise<void> {
 
   // Only run the bot in production to avoid two instances conflicting
   if (process.env["NODE_ENV"] !== "production") {
-    logger.info("Skipping bot start in development mode (run deployed version to avoid dual-instance conflicts)");
+    logger.info(
+      "Skipping bot start in development mode (run deployed version to avoid dual-instance conflicts)",
+    );
     return;
   }
 

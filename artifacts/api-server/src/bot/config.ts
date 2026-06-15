@@ -84,6 +84,13 @@ const DEFAULT_CONFIG: BotConfig = {
       enabled: true,
       category: "info",
     },
+    {
+      name: "quiz",
+      description: "Start an anime song quiz",
+      response: "",
+      enabled: true,
+      category: "fun",
+    },
   ],
 };
 
